@@ -1,0 +1,88 @@
+import streamlit as st
+import pandas as pd
+import random
+
+# --- KONFIGURASI HALAMAN ---
+st.set_page_config(
+    page_title="StableVibes Crypto",
+    page_icon="💎",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# --- JUDUL & HEADER ---
+st.title("💎 StableVibes: Portal Bisnis Stablecoin")
+st.markdown("### *Secure. Fast. Stable.*")
+st.markdown("---")
+
+# --- DATA DUMMY (SIMULASI HARGA) ---
+# Di dunia nyata, kita akan mengambil ini dari API (seperti CoinGecko/Binance)
+data_koin = {
+    'Nama': ['Tether (USDT)', 'USD Coin (USDC)', 'Dai (DAI)', 'PayPal USD (PYUSD)'],
+    'Harga (USD)': [1.00, 1.00, 0.9998, 1.00],
+    'Volume (24h)': ['$45B', '$3B', '$200M', '$50M'],
+    'Market Cap': ['High', 'High', 'Medium', 'Low']
+}
+
+df_koin = pd.DataFrame(data_koin)
+
+# --- SIDEBAR (NAVIGASI) ---
+st.sidebar.header("Navigasi")
+menu = st.sidebar.radio("Pilih Menu:", ["Pasar (Market)", "Tukar (Swap)", "Tentang"])
+
+# --- HALAMAN 1: PASAR (MARKET) ---
+if menu == "Pasar (Market)":
+    st.subheader("📊 Harga Live Stablecoin")
+    
+    # Menampilkan metrik utama di atas
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Total Volume", "$48.2 Miliar", "+1.2%")
+    col2.metric("Dominasi USDT", "70%", "-0.5%")
+    col3.metric("Gas Fee Rata-rata", "15 Gwei", "Normal")
+    
+    # Menampilkan tabel data dengan desain bersih
+    st.dataframe(df_koin, use_container_width=True)
+    
+    st.info("💡 Data di atas adalah simulasi harga real-time.")
+
+# --- HALAMAN 2: TUKAR (SWAP) ---
+elif menu == "Tukar (Swap)":
+    st.subheader("🔄 Simulasi Penukaran (Swap)")
+    
+    col_kiri, col_kanan = st.columns(2)
+    
+    with col_kiri:
+        st.write("Anda Mengirim:")
+        jumlah_usd = st.number_input("Jumlah (USD)", min_value=0.0, value=100.0, step=10.0)
+    
+    with col_kanan:
+        st.write("Anda Menerima:")
+        pilihan_koin = st.selectbox("Pilih Stablecoin", df_koin['Nama'])
+    
+    # Logika sederhana kalkulator
+    # Kita ambil simbol koin dari string, misal 'Tether (USDT)' -> 'USDT'
+    if st.button("💱 Lakukan Swap Sekarang"):
+        fees = jumlah_usd * 0.01 # Anggap biaya admin 1%
+        terima = jumlah_usd - fees
+        
+        st.success(f"Berhasil! Anda menukar **${jumlah_usd} USD**.")
+        st.write(f"Biaya Admin (1%): ${fees}")
+        st.metric(label=f"Total {pilihan_koin} Diterima", value=f"{terima:,.2f}")
+        st.balloons() # Efek visual menyenangkan (Vibes!)
+
+# --- HALAMAN 3: TENTANG ---
+elif menu == "Tentang":
+    st.subheader("Tentang Bisnis Kami")
+    st.write("""
+    Aplikasi ini dibangun menggunakan **Python & Streamlit**.
+    Kami menyediakan likuiditas stablecoin terpercaya untuk bisnis Anda.
+    
+    **Teknologi:**
+    - Python 3.10+
+    - Pandas (Data Processing)
+    - Streamlit (Frontend UI)
+    """)
+
+# --- FOOTER ---
+st.markdown("---")
+st.caption("© 2024 StableVibes Business. Dibangun dengan Python 🐍")
